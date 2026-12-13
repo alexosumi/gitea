@@ -1,8 +1,8 @@
-{{template "repo/settings/layout_head" (dict "pageClass" "repository settings environments")}}
+{{template "repo/settings/layout_head" (dict "pageClass" "repository settings")}}
 	<div class="repo-setting-content">
 		<h4 class="ui top attached header">{{.Environment.Name}}</h4>
 		<div class="ui attached segment">
-			<form class="ui form form-fetch-action" action="{{.Link}}" method="post">
+			<form class="ui form form-fetch-action" action="{{.EnvironmentLink}}" method="post">
 				<div class="field">
 					<label>{{ctx.Locale.Tr "environments.allowed_branch_patterns"}}</label>
 					<textarea
@@ -17,14 +17,14 @@
 		</div>
 
 		{{template "shared/secrets/add_list" (dict
-			"Link" (print .Link "/secrets")
+			"Link" (print .EnvironmentLink "/secrets")
 			"Secrets" .Secrets
 			"DataMaxLength" .DataMaxLength
 			"DescriptionMaxLength" .DescriptionMaxLength
 		)}}
 
 		{{template "shared/variables/variable_list" (dict
-			"Link" (print .Link "/variables")
+			"Link" (print .EnvironmentLink "/variables")
 			"Variables" .Variables
 			"DataMaxLength" .VariableDataMaxLength
 			"DescriptionMaxLength" .VariableDescriptionMaxLength
@@ -40,7 +40,7 @@
 					</div>
 					<div class="item-trailing">
 						<button type="button" class="ui basic red button link-action"
-							data-url="{{.Link}}/delete"
+							data-url="{{.EnvironmentLink}}/delete"
 							data-modal-confirm="{{ctx.Locale.Tr "environments.deletion.description"}}"
 						>
 							{{ctx.Locale.Tr "environments.deletion"}}

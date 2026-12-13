@@ -38,7 +38,7 @@ func Environments(ctx *context.Context) {
 }
 
 func EnvironmentCreate(ctx *context.Context) {
-	env, created, err := actions_service.GetOrCreateEnvironment(ctx, ctx.Repo.Repository, ctx.FormString("name"), formBranchPatterns(ctx))
+	env, created, err := actions_service.GetOrCreateEnvironment(ctx, ctx.Repo.Repository, ctx.FormTrim("name"), formBranchPatterns(ctx))
 	if err == nil && !created {
 		err = util.ErrorWrapTranslatable(util.NewAlreadyExistErrorf("environment %q already exists", env.Name), "environments.name_already_exists", env.Name)
 	}
@@ -54,6 +54,7 @@ func EnvironmentEdit(ctx *context.Context) {
 	env := shared_actions.EnvironmentFromContext(ctx)
 	ctx.Data["Title"] = env.Name
 	ctx.Data["PageIsRepoSettingsEnvironments"] = true
+	ctx.Data["EnvironmentLink"] = env.SettingsLink(ctx.Repo.RepoLink)
 
 	scope := env.Scope()
 	variables, err := db.Find[actions_model.ActionVariable](ctx, actions_model.FindVariablesOpts{BelongingScope: scope})

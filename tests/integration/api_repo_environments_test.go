@@ -59,6 +59,17 @@ func TestAPIRepoEnvironments(t *testing.T) {
 		MakeRequest(t, req, http.StatusBadRequest)
 	})
 
+	t.Run("NamesAreOneEscapedPathSegment", func(t *testing.T) {
+		req := NewRequestWithJSON(t, "PUT", baseURL+"/review%2Fpr-1", &api.CreateOrUpdateEnvironmentOption{}).AddTokenAuth(token)
+		assert.Equal(t, "review/pr-1", DecodeJSON(t, MakeRequest(t, req, http.StatusCreated), &api.ActionEnvironment{}).Name)
+		MakeRequest(t, NewRequest(t, "GET", baseURL+"/review%2Fpr-1").AddTokenAuth(token), http.StatusOK)
+
+		for _, name := range []string{"..%2F..", "..%252f..", "%252e%252e", "a%09b", "%20production%20"} {
+			req = NewRequestWithJSON(t, "PUT", baseURL+"/"+name, &api.CreateOrUpdateEnvironmentOption{}).AddTokenAuth(token)
+			MakeRequest(t, req, http.StatusBadRequest)
+		}
+	})
+
 	t.Run("OnlyTheOwnerMayUseIt", func(t *testing.T) {
 		other := getUserToken(t, "user4", auth_model.AccessTokenScopeWriteRepository)
 		req := NewRequestWithJSON(t, "PUT", baseURL+"/production", &api.CreateOrUpdateEnvironmentOption{}).AddTokenAuth(other)

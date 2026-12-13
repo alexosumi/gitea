@@ -155,7 +155,11 @@ func failJobByEnvironment(ctx context.Context, t *actions_model.ActionTask, deni
 		if err := actions_model.ReleaseTaskForRunner(ctx, t, actions_model.StatusFailure); err != nil {
 			return err
 		}
-		return upsertJobErrorSummary(ctx, t.Job, "environment", denied)
+		if err := upsertJobErrorSummary(ctx, t.Job, "environment", denied); err != nil {
+			return err
+		}
+		// the runner gets no task for this pick, so make it pick again for waiting jobs of other repositories
+		return actions_model.IncreaseTaskVersion(ctx, t.Job.OwnerID, t.Job.RepoID)
 	}); err != nil {
 		return fmt.Errorf("fail job %d on environment policy: %w", t.JobID, err)
 	}
