@@ -64,7 +64,7 @@ func TestAPIRepoEnvironments(t *testing.T) {
 		assert.Equal(t, "review/pr-1", DecodeJSON(t, MakeRequest(t, req, http.StatusCreated), &api.ActionEnvironment{}).Name)
 		MakeRequest(t, NewRequest(t, "GET", baseURL+"/review%2Fpr-1").AddTokenAuth(token), http.StatusOK)
 
-		for _, name := range []string{"..%2F..", "..%252f..", "%252e%252e", "a%09b"} {
+		for _, name := range []string{"..%2F..", "..%252f..", "%252e%252e", "a%09b", "%20production%20"} {
 			req = NewRequestWithJSON(t, "PUT", baseURL+"/"+name, &api.CreateOrUpdateEnvironmentOption{}).AddTokenAuth(token)
 			MakeRequest(t, req, http.StatusBadRequest)
 		}

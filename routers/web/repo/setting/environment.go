@@ -38,7 +38,7 @@ func Environments(ctx *context.Context) {
 }
 
 func EnvironmentCreate(ctx *context.Context) {
-	env, created, err := actions_service.GetOrCreateEnvironment(ctx, ctx.Repo.Repository, ctx.FormString("name"), formBranchPatterns(ctx))
+	env, created, err := actions_service.GetOrCreateEnvironment(ctx, ctx.Repo.Repository, ctx.FormTrim("name"), formBranchPatterns(ctx))
 	if err == nil && !created {
 		err = util.ErrorWrapTranslatable(util.NewAlreadyExistErrorf("environment %q already exists", env.Name), "environments.name_already_exists", env.Name)
 	}

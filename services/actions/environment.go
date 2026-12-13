@@ -18,9 +18,8 @@ import (
 	"gitea.dev/services/audit"
 )
 
-// GetOrCreateEnvironment trims and validates name, then returns the environment, creating it when absent.
+// GetOrCreateEnvironment validates name, then returns the environment, creating it when absent.
 func GetOrCreateEnvironment(ctx context.Context, repo *repo_model.Repository, name string, branchPatterns []string) (env *actions_model.ActionEnvironment, created bool, err error) {
-	name = strings.TrimSpace(name)
 	if err := actions_model.ValidateEnvironmentName(name); err != nil {
 		return nil, false, err
 	}
@@ -83,7 +82,7 @@ func resolveJobEnvironment(ctx context.Context, job *actions_model.ActionRunJob)
 	if err != nil {
 		return nil, nil, err
 	}
-	name := parsed.DeploymentEnvironmentName()
+	name := strings.TrimSpace(parsed.DeploymentEnvironmentName())
 	if name == "" {
 		return nil, nil, nil
 	}
