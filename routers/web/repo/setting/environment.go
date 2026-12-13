@@ -54,6 +54,7 @@ func EnvironmentEdit(ctx *context.Context) {
 	env := shared_actions.EnvironmentFromContext(ctx)
 	ctx.Data["Title"] = env.Name
 	ctx.Data["PageIsRepoSettingsEnvironments"] = true
+	ctx.Data["EnvironmentLink"] = env.SettingsLink(ctx.Repo.RepoLink)
 
 	scope := env.Scope()
 	variables, err := db.Find[actions_model.ActionVariable](ctx, actions_model.FindVariablesOpts{BelongingScope: scope})
