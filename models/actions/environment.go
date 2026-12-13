@@ -6,8 +6,8 @@ package actions
 import (
 	"context"
 	"net/url"
+	"regexp"
 	"strings"
-	"unicode/utf8"
 
 	"gitea.dev/models/db"
 	"gitea.dev/modules/actions/workflowpattern"
@@ -52,9 +52,24 @@ func (opts FindEnvironmentsOptions) ToOrders() string {
 	return "lower_name ASC"
 }
 
+// environmentNameSegmentPattern allows "/" between segments like GitHub and GitLab; the name is a single escaped URL path segment
+var environmentNameSegmentPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+( +[A-Za-z0-9_.-]+)*$`)
+
+func isValidEnvironmentName(name string) bool {
+	if len(name) > EnvironmentNameMaxLength {
+		return false
+	}
+	for segment := range strings.SplitSeq(name, "/") {
+		// dot segments would be resolved by URL clients and proxies
+		if segment == "." || segment == ".." || !environmentNameSegmentPattern.MatchString(segment) {
+			return false
+		}
+	}
+	return true
+}
+
 func ValidateEnvironmentName(name string) error {
-	// "." and ".." would be resolved as dot segments of the URL addressing the environment
-	if name == "" || name == "." || name == ".." || utf8.RuneCountInString(name) > EnvironmentNameMaxLength {
+	if !isValidEnvironmentName(name) {
 		// a workflow may name anything, so the message must not grow with it
 		err := util.NewInvalidArgumentErrorf("invalid environment name %q", util.EllipsisDisplayString(name, 100))
 		return util.ErrorWrapTranslatable(err, "environments.name_invalid", EnvironmentNameMaxLength)

@@ -39,11 +39,15 @@ func TestEnvironmentMatchesRef(t *testing.T) {
 }
 
 func TestEnvironmentNameAndPatterns(t *testing.T) {
-	for _, name := range []string{"production", "with space", "a/b", strings.Repeat("é", EnvironmentNameMaxLength)} {
+	for _, name := range []string{"production", "with space", "a/b", "review/pr-1.2_x", ".hidden", "a..b", strings.Repeat("a", EnvironmentNameMaxLength)} {
 		require.NoError(t, ValidateEnvironmentName(name), name)
 	}
-	for _, name := range []string{"", ".", "..", strings.Repeat("é", EnvironmentNameMaxLength+1)} {
-		require.Error(t, ValidateEnvironmentName(name))
+	for _, name := range []string{
+		"", " ", ".", "..", "./.", "../..", "a/../b", "a/.", "..%2f..", "%2e%2e", "a%2Fb",
+		"/a", "a/", "a//b", " a", "a ", "a /b", "a\\b", "a\tb", "a\nb", "a\x00b", "a\x7fb", "é", "a?b", "a#b",
+		strings.Repeat("a", EnvironmentNameMaxLength+1),
+	} {
+		require.Error(t, ValidateEnvironmentName(name), "%q", name)
 	}
 
 	got, err := JoinBranchPatterns([]string{" main ", "", "refs/tags/v*", "a,b", "one\ntwo"})
