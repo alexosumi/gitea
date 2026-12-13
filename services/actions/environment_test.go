@@ -106,11 +106,16 @@ func TestDeniedJobKeepsEphemeralRunner(t *testing.T) {
 			RunsOn: []string{"ubuntu-latest"}, WorkflowPayload: environmentJobPayload(environment),
 		}
 		require.NoError(t, db.Insert(ctx, job))
+		versionBefore, err := actions_model.GetTasksVersionByScope(ctx, 0, 0)
+		require.NoError(t, err)
 
 		task, ok, err := PickTask(ctx, runner)
 		require.NoError(t, err)
 		assert.Nil(t, task)
 		assert.False(t, ok)
+		versionAfter, err := actions_model.GetTasksVersionByScope(ctx, 0, 0)
+		require.NoError(t, err)
+		assert.Greater(t, versionAfter, versionBefore, "a denial must wake runners for other waiting jobs")
 
 		failed := unittest.AssertExistsAndLoadBean(t, &actions_model.ActionRunJob{ID: job.ID})
 		assert.Equal(t, actions_model.StatusFailure, failed.Status)
